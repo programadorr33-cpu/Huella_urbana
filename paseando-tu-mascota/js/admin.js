@@ -1,6 +1,10 @@
-﻿(() => {
-  const API="http://127.0.0.1:8000";
+(() => {
+  const API=window.location.protocol==="file:"?"http://127.0.0.1:8000":window.location.origin;
   const status=document.querySelector("#admin-api-status");
+  const loginSection=document.querySelector("#admin-login-section");
+  const loginForm=document.querySelector("#admin-login-form");
+  const loginFeedback=document.querySelector("#admin-login-feedback");
+  const adminContent=document.querySelector("#admin-content");
   const walkerForm=document.querySelector("#admin-walker-form");
   const petForm=document.querySelector("#admin-pet-form");
   const appointmentForm=document.querySelector("#admin-appointment-form");
@@ -8,7 +12,10 @@
 
   async function api(path,options={}){
     let response;
-    try{response=await fetch(API+path,options);}catch{throw new Error("No conecta con la API. Inicia el servidor con: py -m uvicorn main:app --reload");}
+    const headers=new Headers(options.headers||{});
+    const key=sessionStorage.getItem("paseandoAdminKey");
+    if(key)headers.set("X-Admin-Key",key);
+    try{response=await fetch(API+path,{...options,headers});}catch{throw new Error("No conecta con la API. Inicia el servidor con: py -m uvicorn main:app --reload");}
     if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.detail||"No se pudo completar la operaci\u00f3n.");}
     return response.status===204?null:response.json();
   }
@@ -27,7 +34,7 @@
 
   async function refresh(){
     try{
-      [walkers,pets,appointments]=await Promise.all([api("/paseadores"),api("/mascotas"),api("/citas")]);
+      [walkers,pets,appointments]=await Promise.all([api("/admin/paseadores"),api("/mascotas"),api("/citas")]);
       const petSelect=appointmentForm.elements.mascota_id,walkerSelect=appointmentForm.elements.paseador_id;
       const selectedPet=petSelect.value,selectedWalker=walkerSelect.value;
       petSelect.replaceChildren(new Option("Selecciona una mascota",""),...pets.map(p=>new Option(`${p.nombre} · ${p.dueno}`,String(p.id))));
@@ -63,5 +70,21 @@
   appointmentForm.addEventListener("submit",e=>{e.preventDefault();save(appointmentForm,"/citas",()=>({mascota_id:Number(appointmentForm.elements.mascota_id.value),paseador_id:Number(appointmentForm.elements.paseador_id.value),fecha:appointmentForm.elements.fecha.value,hora:appointmentForm.elements.hora.value,servicio:appointmentForm.elements.servicio.value.trim(),estado:appointmentForm.elements.estado.value}));});
   document.querySelectorAll(".cancel-edit").forEach(button=>button.addEventListener("click",()=>resetForm(button.closest("form"))));
   const today=new Date();appointmentForm.elements.fecha.min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
-  refresh();
+  adminContent.hidden=true;
+  loginForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const key=loginForm.elements.admin_key.value;
+    sessionStorage.setItem("paseandoAdminKey",key);
+    try{
+      await api("/admin/auth");
+      loginSection.hidden=true;adminContent.hidden=false;loginFeedback.textContent="";loginForm.reset();await refresh();
+    }catch(error){sessionStorage.removeItem("paseandoAdminKey");loginFeedback.textContent=error.message;loginFeedback.classList.add("visible","error");}
+  });
+  async function iniciarPanel(){
+    const key=sessionStorage.getItem("paseandoAdminKey");
+    if(!key){loginSection.hidden=false;return;}
+    try{await api("/admin/auth");loginSection.hidden=true;adminContent.hidden=false;await refresh();}
+    catch{sessionStorage.removeItem("paseandoAdminKey");loginSection.hidden=false;adminContent.hidden=true;}
+  }
+  iniciarPanel();
 })();

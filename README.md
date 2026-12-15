@@ -16,3 +16,11 @@ Abre `paseando-tu-mascota/index.html` en el navegador. Para listar paseadores, i
 La base SQLite se crea localmente y no se publica en el repositorio.
 
 Para modificar o eliminar registros, abre `paseando-tu-mascota/admin.html` mientras la API esta activa.
+
+## Despliegue en Render
+
+El archivo `render.yaml` configura un servicio web para la pagina y la API. La aplicacion usa SQLite en un disco persistente y genera una clave `ADMIN_PASSWORD` al crear el servicio.
+
+Desde Render, crea un Blueprint conectado a este repositorio y revisa el plan y el almacenamiento antes de confirmar. En local, copia `.env.example` como `.env` y cambia la clave. El archivo `.env` esta excluido de Git.
+
+El panel se abre en `/admin.html`; el sitio principal en `/`.

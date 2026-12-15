@@ -1,11 +1,40 @@
 from pathlib import Path
+import hmac
+import os
 import sqlite3
-from fastapi import FastAPI, HTTPException
+from typing import Optional
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-DB_PATH = Path(__file__).with_name("paseadores.db")
+ROOT_DIR = Path(__file__).resolve().parent
+ENV_FILE = ROOT_DIR / ".env"
+if ENV_FILE.exists():
+    for linea in ENV_FILE.read_text(encoding="utf-8").splitlines():
+        linea = linea.strip()
+        if linea and not linea.startswith("#") and "=" in linea:
+            clave, valor = linea.split("=", 1)
+            os.environ.setdefault(clave.strip(), valor.strip().strip('"').strip("'"))
+
+DB_PATH = Path(os.getenv("DATABASE_PATH", str(ROOT_DIR / "paseadores.db")))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+SITE_DIR = ROOT_DIR / "paseando-tu-mascota"
 app = FastAPI()
+
+
+def validar_admin(x_admin_key: Optional[str] = Header(default=None)):
+    if not ADMIN_PASSWORD:
+        raise HTTPException(503, "Falta configurar ADMIN_PASSWORD en el servidor")
+    if not x_admin_key or not hmac.compare_digest(x_admin_key, ADMIN_PASSWORD):
+        raise HTTPException(401, "Contrase?a de administraci?n incorrecta")
+
+
+@app.get("/admin/auth")
+def autenticar_admin(_: None = Depends(validar_admin)):
+    return {"autorizado": True}
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -110,6 +139,11 @@ def guardar(sql, valores):
 
 @app.get("/paseadores")
 def consultar_paseadores():
+    return filas("SELECT id,nombre,zona,precio FROM paseadores ORDER BY id")
+
+
+@app.get("/admin/paseadores")
+def consultar_paseadores_admin(_: None = Depends(validar_admin)):
     return filas("SELECT * FROM paseadores ORDER BY id")
 
 
@@ -119,12 +153,12 @@ def crear_paseador(datos: Paseador):
 
 
 @app.get("/paseadores/{id}")
-def consultar_paseador(id: int):
+def consultar_paseador(id: int, _: None = Depends(validar_admin)):
     return exigir(fila("SELECT * FROM paseadores WHERE id=?", (id,)), "Paseador")
 
 
 @app.put("/paseadores/{id}")
-def actualizar_paseador(id: int, datos: Paseador):
+def actualizar_paseador(id: int, datos: Paseador, _: None = Depends(validar_admin)):
     consultar_paseador(id)
     with conectar() as db:
         db.execute("UPDATE paseadores SET nombre=?,telefono=?,zona=?,precio=? WHERE id=?", (*datos.dict().values(), id))
@@ -132,7 +166,7 @@ def actualizar_paseador(id: int, datos: Paseador):
 
 
 @app.delete("/paseadores/{id}")
-def eliminar_paseador(id: int):
+def eliminar_paseador(id: int, _: None = Depends(validar_admin)):
     consultar_paseador(id)
     with conectar() as db:
         db.execute("DELETE FROM citas WHERE paseador_id=?", (id,))
@@ -141,22 +175,22 @@ def eliminar_paseador(id: int):
 
 
 @app.get("/mascotas")
-def consultar_mascotas():
+def consultar_mascotas(_: None = Depends(validar_admin)):
     return filas("SELECT * FROM mascotas ORDER BY id")
 
 
 @app.post("/mascotas")
-def crear_mascota(datos: Mascota):
+def crear_mascota(datos: Mascota, _: None = Depends(validar_admin)):
     return {"id": guardar("INSERT INTO mascotas(nombre,raza,edad,dueno) VALUES(?,?,?,?)", tuple(datos.dict().values()))}
 
 
 @app.get("/mascotas/{id}")
-def consultar_mascota(id: int):
+def consultar_mascota(id: int, _: None = Depends(validar_admin)):
     return exigir(fila("SELECT * FROM mascotas WHERE id=?", (id,)), "Mascota")
 
 
 @app.put("/mascotas/{id}")
-def actualizar_mascota(id: int, datos: Mascota):
+def actualizar_mascota(id: int, datos: Mascota, _: None = Depends(validar_admin)):
     consultar_mascota(id)
     with conectar() as db:
         db.execute("UPDATE mascotas SET nombre=?,raza=?,edad=?,dueno=? WHERE id=?", (*datos.dict().values(), id))
@@ -164,7 +198,7 @@ def actualizar_mascota(id: int, datos: Mascota):
 
 
 @app.delete("/mascotas/{id}")
-def eliminar_mascota(id: int):
+def eliminar_mascota(id: int, _: None = Depends(validar_admin)):
     consultar_mascota(id)
     with conectar() as db:
         db.execute("DELETE FROM citas WHERE mascota_id=?", (id,))
@@ -192,7 +226,7 @@ def crear_reserva_web(datos: ReservaWeb):
 
 
 @app.get("/citas")
-def consultar_citas():
+def consultar_citas(_: None = Depends(validar_admin)):
     return filas("""SELECT c.id,c.mascota_id,c.paseador_id,c.fecha,c.estado,c.hora,c.servicio,c.tipo_mascota,c.tamano,
         m.nombre AS mascota,m.dueno AS dueno,p.nombre AS paseador
         FROM citas c JOIN mascotas m ON c.mascota_id=m.id
@@ -200,7 +234,7 @@ def consultar_citas():
 
 
 @app.post("/citas")
-def crear_cita(datos: Cita):
+def crear_cita(datos: Cita, _: None = Depends(validar_admin)):
     nuevo_id = guardar(
         "INSERT INTO citas(mascota_id,paseador_id,fecha,estado,hora,servicio) VALUES(?,?,?,?,?,?)",
         (datos.mascota_id, datos.paseador_id, datos.fecha, datos.estado, datos.hora, datos.servicio)
@@ -209,7 +243,7 @@ def crear_cita(datos: Cita):
 
 
 @app.get("/citas/{id}")
-def consultar_cita(id: int):
+def consultar_cita(id: int, _: None = Depends(validar_admin)):
     registro = fila(
         "SELECT id,mascota_id,paseador_id,fecha,estado,hora,servicio,tipo_mascota,tamano FROM citas WHERE id=?",
         (id,)
@@ -218,7 +252,7 @@ def consultar_cita(id: int):
 
 
 @app.put("/citas/{id}")
-def actualizar_cita(id: int, datos: Cita):
+def actualizar_cita(id: int, datos: Cita, _: None = Depends(validar_admin)):
     consultar_cita(id)
     guardar(
         "UPDATE citas SET mascota_id=?,paseador_id=?,fecha=?,estado=?,hora=?,servicio=? WHERE id=?",
@@ -228,9 +262,27 @@ def actualizar_cita(id: int, datos: Cita):
 
 
 @app.delete("/citas/{id}")
-def eliminar_cita(id: int):
+def eliminar_cita(id: int, _: None = Depends(validar_admin)):
     consultar_cita(id)
     with conectar() as db:
         db.execute("DELETE FROM citas WHERE id=?", (id,))
     return {"mensaje": "Cita eliminada"}
 
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/", include_in_schema=False)
+def sitio_principal():
+    return FileResponse(SITE_DIR / "index.html")
+
+
+@app.get("/admin.html", include_in_schema=False)
+def pagina_admin():
+    return FileResponse(SITE_DIR / "admin.html")
+
+
+app.mount("/", StaticFiles(directory=str(SITE_DIR)), name="sitio-estatico")

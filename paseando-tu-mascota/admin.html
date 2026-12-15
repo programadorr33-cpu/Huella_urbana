@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -20,6 +20,8 @@
     <p class="admin-lead">Crea, edita y elimina paseadores, mascotas y citas. Los cambios se guardan en la base de datos del servidor.</p>
     <p class="admin-api-status" id="admin-api-status" role="status" aria-live="polite">Conectando con la API…</p>
 
+    <section class="admin-login" id="admin-login-section"><h2>Acceso de administraci?n</h2><p>Ingresa la clave privada del panel para gestionar los registros.</p><form id="admin-login-form"><label class="field"><span>Clave de administraci?n</span><input name="admin_key" type="password" autocomplete="current-password" required></label><button class="button button-primary" type="submit">Entrar al panel</button><p class="admin-feedback" id="admin-login-feedback" role="status" aria-live="polite"></p></form></section>
+    <div id="admin-content" hidden>
     <section class="admin-card" aria-labelledby="admin-walkers-title">
       <div class="admin-card-heading"><div><p class="eyebrow"><span></span>Equipo</p><h2 id="admin-walkers-title">Paseadores</h2></div></div>
       <form class="admin-form" id="admin-walker-form">
@@ -60,6 +62,7 @@
       </form>
       <div class="admin-record-list" id="admin-appointment-list"></div>
     </section>
+    </div>
   </div></main>
   <footer class="site-footer"><div class="container footer-bottom"><span>Panel de gestión local · Paseando tu mascota</span><a href="index.html">Volver al sitio ↑</a></div></footer>
 </body>

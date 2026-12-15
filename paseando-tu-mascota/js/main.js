@@ -1,5 +1,5 @@
-﻿(() => {
-  const API = "http://127.0.0.1:8000";
+(() => {
+  const API = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : window.location.origin;
   const header = document.querySelector(".site-header");
   const menuToggle = document.querySelector(".menu-toggle");
   const menu = document.querySelector(".main-menu");
