@@ -62,6 +62,8 @@ class Cita(BaseModel):
     paseador_id: int
     fecha: str
     estado: str = "pendiente"
+    hora: str = ""
+    servicio: str = ""
 
 
 class ReservaWeb(BaseModel):
@@ -199,18 +201,29 @@ def consultar_citas():
 
 @app.post("/citas")
 def crear_cita(datos: Cita):
-    return {"id": guardar("INSERT INTO citas(mascota_id,paseador_id,fecha,estado) VALUES(?,?,?,?)", tuple(datos.dict().values()))}
+    nuevo_id = guardar(
+        "INSERT INTO citas(mascota_id,paseador_id,fecha,estado,hora,servicio) VALUES(?,?,?,?,?,?)",
+        (datos.mascota_id, datos.paseador_id, datos.fecha, datos.estado, datos.hora, datos.servicio)
+    )
+    return {"id": nuevo_id, "mensaje": "Cita creada"}
 
 
 @app.get("/citas/{id}")
 def consultar_cita(id: int):
-    return exigir(fila("SELECT * FROM citas WHERE id=?", (id,)), "Cita")
+    registro = fila(
+        "SELECT id,mascota_id,paseador_id,fecha,estado,hora,servicio,tipo_mascota,tamano FROM citas WHERE id=?",
+        (id,)
+    )
+    return exigir(registro, "Cita")
 
 
 @app.put("/citas/{id}")
 def actualizar_cita(id: int, datos: Cita):
     consultar_cita(id)
-    guardar("UPDATE citas SET mascota_id=?,paseador_id=?,fecha=?,estado=? WHERE id=?", (*datos.dict().values(), id))
+    guardar(
+        "UPDATE citas SET mascota_id=?,paseador_id=?,fecha=?,estado=?,hora=?,servicio=? WHERE id=?",
+        (datos.mascota_id, datos.paseador_id, datos.fecha, datos.estado, datos.hora, datos.servicio, id)
+    )
     return {"mensaje": "Cita actualizada"}
 
 

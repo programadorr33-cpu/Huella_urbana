@@ -1,0 +1,66 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8e44ad">
+  <title>Gestionar registros | Paseando tu mascota</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/admin.js" defer></script>
+</head>
+<body class="admin-page">
+  <header class="admin-header"><div class="container admin-header-inner"><a class="brand" href="index.html"><img src="img/logo.svg" alt="" width="48" height="48"><span>Paseando <b>tu mascota</b></span></a><a class="button button-outline" href="index.html">Volver al sitio <span aria-hidden="true">←</span></a></div></header>
+  <main class="section admin-main"><div class="container">
+    <p class="eyebrow"><span></span>Panel local de gestión</p>
+    <h1>Administra tus <em>registros.</em></h1>
+    <p class="admin-lead">Crea, edita y elimina paseadores, mascotas y citas. Los cambios se guardan en la base de datos del servidor.</p>
+    <p class="admin-api-status" id="admin-api-status" role="status" aria-live="polite">Conectando con la API…</p>
+
+    <section class="admin-card" aria-labelledby="admin-walkers-title">
+      <div class="admin-card-heading"><div><p class="eyebrow"><span></span>Equipo</p><h2 id="admin-walkers-title">Paseadores</h2></div></div>
+      <form class="admin-form" id="admin-walker-form">
+        <label class="field"><span>Nombre <b>*</b></span><input name="nombre" required></label>
+        <label class="field"><span>Teléfono <b>*</b></span><input name="telefono" type="tel" required></label>
+        <label class="field"><span>Zona <b>*</b></span><input name="zona" required></label>
+        <label class="field"><span>Precio por paseo (COP) <b>*</b></span><input name="precio" type="number" min="1" required></label>
+        <div class="admin-form-actions"><button class="button button-primary" type="submit">Guardar paseador</button><button class="button button-outline cancel-edit" type="button" hidden>Cancelar edición</button></div>
+        <p class="admin-feedback" role="status" aria-live="polite"></p>
+      </form>
+      <div class="admin-record-list" id="admin-walker-list"></div>
+    </section>
+
+    <section class="admin-card" aria-labelledby="admin-pets-title">
+      <div class="admin-card-heading"><div><p class="eyebrow"><span></span>Compañeros</p><h2 id="admin-pets-title">Mascotas</h2></div></div>
+      <form class="admin-form" id="admin-pet-form">
+        <label class="field"><span>Nombre <b>*</b></span><input name="nombre" required></label>
+        <label class="field"><span>Raza o tipo <b>*</b></span><input name="raza" required></label>
+        <label class="field"><span>Edad <b>*</b></span><input name="edad" type="number" min="0" required></label>
+        <label class="field"><span>Dueño <b>*</b></span><input name="dueno" required></label>
+        <div class="admin-form-actions"><button class="button button-primary" type="submit">Guardar mascota</button><button class="button button-outline cancel-edit" type="button" hidden>Cancelar edición</button></div>
+        <p class="admin-feedback" role="status" aria-live="polite"></p>
+      </form>
+      <div class="admin-record-list" id="admin-pet-list"></div>
+    </section>
+
+    <section class="admin-card" aria-labelledby="admin-appointments-title">
+      <div class="admin-card-heading"><div><p class="eyebrow"><span></span>Agenda</p><h2 id="admin-appointments-title">Citas</h2></div></div>
+      <form class="admin-form" id="admin-appointment-form">
+        <label class="field"><span>Mascota <b>*</b></span><select name="mascota_id" required><option value="">Selecciona</option></select></label>
+        <label class="field"><span>Paseador <b>*</b></span><select name="paseador_id" required><option value="">Selecciona</option></select></label>
+        <label class="field"><span>Fecha <b>*</b></span><input name="fecha" type="date" required></label>
+        <label class="field"><span>Hora</span><input name="hora" type="time"></label>
+        <label class="field"><span>Servicio</span><input name="servicio" placeholder="Paseo individual"></label>
+        <label class="field"><span>Estado</span><select name="estado"><option value="pendiente">Pendiente</option><option value="confirmada">Confirmada</option><option value="completada">Completada</option><option value="cancelada">Cancelada</option></select></label>
+        <div class="admin-form-actions"><button class="button button-primary" type="submit">Guardar cita</button><button class="button button-outline cancel-edit" type="button" hidden>Cancelar edición</button></div>
+        <p class="admin-feedback" role="status" aria-live="polite"></p>
+      </form>
+      <div class="admin-record-list" id="admin-appointment-list"></div>
+    </section>
+  </div></main>
+  <footer class="site-footer"><div class="container footer-bottom"><span>Panel de gestión local · Paseando tu mascota</span><a href="index.html">Volver al sitio ↑</a></div></footer>
+</body>
+</html>
