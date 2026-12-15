@@ -1,0 +1,6 @@
+body { font-family: sans-serif; max-width: 900px; margin: auto; padding: 16px; }
+fieldset { border: 1px solid #ccc; border-radius: 8px; }
+label { display: inline-block; margin: 4px 8px 4px 0; }
+input, select, button { padding: 6px; margin: 2px; }
+.tarjeta { border: 1px solid #ccc; border-radius: 8px; padding: 8px; margin: 8px 0; }
+.tarjeta p { margin: 4px 0; }

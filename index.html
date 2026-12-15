@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gestión de paseadores, mascotas y citas de paseo">
+  <title>Paseadores de perros</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Paseadores de perros</h1>
+  </header>
+
+  <main>
+    <section aria-labelledby="titulo-paseadores">
+      <h2 id="titulo-paseadores">Paseadores</h2>
+
+      <form id="formPaseador">
+        <fieldset>
+          <legend>Datos del paseador</legend>
+          <label>Nombre <input id="paseadorNombre" autocomplete="name" required></label>
+          <label>Teléfono <input id="paseadorTelefono" type="tel" autocomplete="tel" required></label>
+          <label>Zona <input id="paseadorZona" required></label>
+          <label>Precio <input id="paseadorPrecio" type="number" min="1" required></label>
+          <button id="btnPaseador">Guardar</button>
+        </fieldset>
+      </form>
+
+      <div id="paseadores" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="titulo-mascotas">
+      <h2 id="titulo-mascotas">Mascotas</h2>
+
+      <form id="formMascota">
+        <fieldset>
+          <legend>Datos de la mascota</legend>
+          <label>Nombre <input id="mascotaNombre" required></label>
+          <label>Raza <input id="mascotaRaza" required></label>
+          <label>Edad <input id="mascotaEdad" type="number" min="0" required></label>
+          <label>Dueño <input id="mascotaDueno" required></label>
+          <button id="btnMascota">Guardar</button>
+        </fieldset>
+      </form>
+
+      <div id="mascotas" ></div>
+    </section>
+
+    <section aria-labelledby="titulo-citas">
+      <h2 id="titulo-citas">Citas</h2>
+
+      <form id="formCita">
+        <fieldset>
+          <legend>Agendar un paseo</legend>
+          <label>Mascota <select id="citaMascota" required></select></label>
+          <label>Paseador <select id="citaPaseador" required></select></label>
+          <label>Fecha <input id="citaFecha" type="date" required></label>
+          <button id="btnCita">Agendar</button>
+        </fieldset>
+      </form>
+
+      <div id="citas" ></div>
+    </section>
+  </main>
+
+  <footer>
+   
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
